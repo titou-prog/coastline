@@ -1,8 +1,8 @@
 # Coastline
 
-Application web pour réviser le permis côtier : cours, cartes mentales, QCM par thème, ateliers, examens blancs et simulateur 3D dans la rade de Marseille.
+Application web pour réviser le permis côtier : cours, cartes mentales, QCM par thème, ateliers, examens blancs et simulateur 3D : Marseille, New York, Saint-Hélier, Sydney et urgences sur l’océan.
 
-Le simulateur utilise three.js (licence MIT). Son plan est simplifié : ne pas l’utiliser pour naviguer.
+Le simulateur utilise three.js (licence MIT). Ses plans sont simplifiés : ne pas les utiliser pour naviguer.
 
 Adresse : https://titou-prog.github.io/coastline/
 
