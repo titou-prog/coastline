@@ -56,8 +56,8 @@ function dire(txt,fin){clearTimeout(garde);let fait=false;const ok=()=>{if(!fait
 const taire=()=>{clearTimeout(garde);if(PARLE)try{speechSynthesis.cancel()}catch(e){}};
 
 /* ===== Gabarits ===== */
-const ICO={accueil:'M3 11l9-8 9 8M5 10v10h14V10',cours:'M4 5q5-2 8 1 3-3 8-1v14q-5-2-8 1-3-3-8-1zM12 6v14',entrainement:'M4 12l5 5L20 6',examen:'M12 7v5l3 3M12 3a9 9 0 100 18 9 9 0 000-18z',progres:'M4 20V12M10 20V6M16 20v-9M21 20H3'};
-const NAV=[['accueil','Accueil'],['cours','Cours'],['entrainement','Exercices'],['examen','Examen'],['progres','Progrès']];
+const ICO={simu:'M12 6a6 6 0 100 12a6 6 0 000-12zM12 10.5a1.5 1.5 0 100 3a1.5 1.5 0 000-3zM12 2v8.5M12 13.5V22M2 12h8.5M13.5 12H22M4.900 4.900l6 6M13.100 13.100l6 6M19.100 4.900l-6 6M10.900 13.100l-6 6',accueil:'M3 11l9-8 9 8M5 10v10h14V10',cours:'M4 5q5-2 8 1 3-3 8-1v14q-5-2-8 1-3-3-8-1zM12 6v14',entrainement:'M4 12l5 5L20 6',examen:'M12 7v5l3 3M12 3a9 9 0 100 18 9 9 0 000-18z',progres:'M4 20V12M10 20V6M16 20v-9M21 20H3'};
+const NAV=[['accueil','Accueil'],['cours','Cours'],['simu','Simu 3D'],['entrainement','Exercices'],['examen','Examen'],['progres','Progrès']];
 const barre=(p,l='')=>`<div class="jauge" role="img" aria-label="${l||p+' %'}"><i style="width:${p}%"></i></div>`;
 const figs=t=>t.replace(/\{\{(.*?)\}\}/g,(_,x)=>{const a=x.split('|');let o='<div class="figs">';for(let i=0;i<a.length;i+=2)o+=`<figure>${fig(a[i])}<figcaption>${a[i+1]}${a[i].startsWith('o:')?`<button class="lien" data-a="corne" data-v="${a[i].slice(2)}">Écouter</button>`:''}</figcaption></figure>`;return o+'</div>'});
 const bouton=(a,v,t,c='')=>`<button class="btn ${c}" data-a="${a}" data-v="${v}">${t}</button>`;
@@ -80,11 +80,14 @@ ${POINTS.map(([m,x,y],i)=>`<g class="pt" data-a="marque" data-v="${m}" tabindex=
 function poserBateau(){const r=$('#route'),b=$('#bateau');if(!r||!b)return;const L=r.getTotalLength(),p=Math.max(.02,Math.min(.985,global()/100))*L,a=r.getPointAtLength(p),c=r.getPointAtLength(Math.min(L,p+2)),d=r.getPointAtLength(Math.max(0,p-2));b.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(c.y-d.y,c.x-d.x)*180/Math.PI+90})`)}
 const VUES={};
 VUES.accueil=()=>{const e=estimation(),j=jours(),d=dues().length,g=global(),deb=!Object.keys(D.q).length;
-return `<section class="heros"><div class="cadre-carte">${carteAccueil()}</div><div class="cote"><h1>Coastline</h1><p class="chapo">Réviser le permis côtier, du premier cours à l’examen blanc.</p>
-<div id="info" class="info" aria-live="polite"><p>Touchez une marque sur la carte pour savoir de quel côté passer. Le bateau rejoint le port à mesure que vous progressez : ${g} % du trajet.</p></div>
-<div class="rang">${D.ses?bouton('reprendre','','Reprendre la série en cours','p'):deb?aller('cours-bal','Commencer par le balisage','p'):bouton('jour','',d?'Révision du jour (20 questions)':'Continuer à réviser','p')}${aller('examen','Examen blanc')}${invite?bouton('installer','','Installer l’appli'):''}</div></div></section>
-<section class="bande"><div class="cont"><div class="chiffres"><div><b>${g} %</b><span>des ${Q.length} questions réussies</span></div><div><b>${e.manque?'–':e.note+'/40'}</b><span>${e.manque?`Note estimée : encore ${pl(e.manque,'réponse')} à donner, 5 par thème au moins`:'note estimée aujourd’hui (35 pour réussir)'}</span></div><div><b>${j===null||j<0?'–':j?'J−'+j:'Jour J'}</b><span>${j===null||j<0?'<a href="#progres">Indiquer la date de l’examen</a>':'avant l’examen'}</span></div></div></div></section>
-<section class="cont">${carteSimu()}<h2>Les 11 thèmes</h2><div class="themes">${THEMES.map(t=>{const s=stat(t.id);return `<a href="#cours-${t.id}" class="theme"><h3>${t.n}</h3><p>${t.d}</p>${barre(s.pct,s.ok+' questions réussies sur '+s.tot)}<span>${s.ok} / ${s.tot}</span></a>`}).join('')}</div></section>`};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`,voie=(h,t,x)=>`<a href="#${h}">${ic(h)}<span><b>${t}</b>${x}</span></a>`;
+return `<section class="heros"><div class="cote"><h1>Coastline</h1><p class="chapo">Révisez le permis côtier, du premier cours à l’examen blanc.</p>
+<div class="rang">${D.ses?bouton('reprendre','','Reprendre la série en cours','p'):deb?aller('cours-bal','Commencer par le balisage','p'):bouton('jour','',d?'Révision du jour (20 questions)':'Continuer à réviser','p')}${invite?bouton('installer','','Installer l’appli'):''}</div></div>${heroSimu()}</section>
+<section class="cont"><h2>Que voulez-vous faire ?</h2><div class="voies">${voie('cours','Apprendre','11 cours courts et leurs cartes mentales')}${voie('entrainement','S’entraîner',Q.length+' questions par thème et des ateliers')}${voie('examen','Passer un examen blanc','40 questions, 5 erreurs admises, comme le jour J')}</div></section>
+<section class="bande"><div class="cont"><h2>Votre route vers l’examen</h2><div class="route"><div class="cadre-carte">${carteAccueil()}</div><div>
+${deb?'<p>Le bateau rejoint le port à mesure que vous réussissez des questions.</p>':`<div class="chiffres"><div><b>${g} %</b><span>des ${Q.length} questions réussies</span></div><div><b>${e.manque?'–':e.note+'/40'}</b><span>${e.manque?`Note estimée : encore ${pl(e.manque,'réponse')} à donner, 5 par thème au moins`:'note estimée aujourd’hui (35 pour réussir)'}</span></div>${j===null||j<0?'':`<div><b>${j?'J−'+j:'Jour J'}</b><span>avant l’examen</span></div>`}</div>`}
+<div id="info" class="info" aria-live="polite"><p>Touchez une marque sur la carte pour savoir de quel côté passer.</p></div><p><a href="#progres">${j===null||j<0?'Indiquer la date de l’examen':'Voir mes progrès par thème'}</a></p></div></div></div></section>
+<section class="cont bas"><p>Quelque chose ne marche pas, ou vous avez une idée ?</p><a class="btn" href="#bug">Signaler un bug</a></section>`};
 VUES.accueil.apres=poserBateau;
 
 /* ===== Cours et cartes mentales ===== */
@@ -249,7 +252,7 @@ if(HEBERGE){const l=document.createElement('link');l.rel='manifest';l.href='mani
  addEventListener('appinstalled',()=>{invite=null;if(vue==='accueil'||vue==='progres')rendre()})}
 const blocInstall=()=>!HEBERGE||installee()?'':`<h2>Installer l’appli</h2>${invite?`<p>Elle s’ouvre en plein écran, même sans réseau.</p><div class="rang">${bouton('installer','','Installer Coastline','p')}</div>`:'<p>Sur Android, dans Chrome : menu ⋮, puis « Ajouter à l’écran d’accueil ». Sur iPad, dans Safari : bouton Partager, puis « Sur l’écran d’accueil ».</p>'}`;
 
-/* ===== Rapporter un bug ===== */
+/* ===== Signaler un bug ===== */
 let ctxBug={};
 const contexteBug=()=>{const c={ecran:vue||'accueil'};if(simu&&simu.g){const S=simu.g.S;c.mission=`${simu.id}, objectif ${S.et}, étape ${S.ei}, position ${Math.round(S.x)}/${Math.round(S.y)}, cap ${Math.round(S.cap)}, ${S.v.toFixed(1)} nd, ${Math.round(S.t)} s${S.panneau?', panneau '+S.panneau.type:''}${S.quest.length?', question ouverte':''}`;if(simu.err)c.mission+=' | 3D : '+String(simu.err.message||simu.err).slice(0,200)}if(vue==='session'&&D.ses)c.question=D.ses.ids[D.ses.i];return c};
 const technique=()=>{const c=ctxBug,x=[];if(c.mission)x.push('Simulateur : '+c.mission);if(c.question)x.push('Question '+c.question+(QI[c.question]?' : '+QI[c.question].q:''));return{version:VERSION,ecran:c.ecran||'accueil',contexte:x.join(' | ').slice(0,700),appareil:`${navigator.userAgent.slice(0,250)} | ${innerWidth} × ${innerHeight}, densité ${window.devicePixelRatio||1} | installée : ${installee()?'oui':'non'} | voix : ${PARLE?'oui':'non'}`,erreurs:JOURNAL.slice(-3).map(j=>`${j.d}, ${j.v}, ${j.e||'#accueil'} : ${j.t}`).join(' | ').slice(0,900)}};
@@ -258,7 +261,7 @@ const TYPESBUG=[['marche','Quelque chose ne marche pas'],['affichage','L’affic
 let envoiBug=false;
 const bugD=()=>D.bug||(D.bug={t:ctxBug.question?'contenu':'',m:''});
 const motBug=(t,ko)=>{const m=$('#bugm');if(m){m.textContent=t;m.className=ko?'note ko':'note'}};
-VUES.bug=()=>{const t=technique(),b=bugD();return `<section class="tete"><div class="cont lire"><h1>Rapporter un bug</h1><p class="chapo">Décrivez le problème en quelques mots, sans compte à créer. L’appli ajoute elle-même les informations techniques.</p></div></section>
+VUES.bug=()=>{const t=technique(),b=bugD();return `<section class="tete"><div class="cont lire"><h1>Signaler un bug</h1><p class="chapo">Décrivez le problème en quelques mots, sans compte à créer. L’appli ajoute elle-même les informations techniques.</p></div></section>
 <section class="cont lire" id="bugz">${HEBERGE?`<h2 id="bugt">De quoi s’agit-il ?</h2><div class="choix" role="group" aria-labelledby="bugt">${TYPESBUG.map(([k,l])=>`<button data-a="bugT" data-v="${k}" aria-pressed="${b.t===k}"><b>${l}</b></button>`).join('')}</div>
 <h2><label for="bugd">Votre message</label></h2><p id="bugaide">Ce que vous faisiez, ce que vous attendiez, ce que vous avez vu. N’indiquez ni nom ni information personnelle.</p><div class="num"><textarea id="bugd" rows="6" maxlength="3000" aria-describedby="bugaide">${esc(b.m)}</textarea></div>
 <div class="rang"><button class="btn p" data-a="bugE">Envoyer</button><button class="btn" data-a="bugC" id="bugc" hidden>Copier le message</button></div><p class="note" id="bugm" role="status"></p>`:`<p>Cette version ne peut pas envoyer de message. Passez par l’appli en ligne.</p><div class="rang"><a class="btn p" id="bugl" href="https://titou-prog.github.io/coastline/#bug" target="_blank" rel="noopener">Ouvrir l’appli en ligne</a></div>`}
@@ -280,9 +283,9 @@ let vue='';
 function rendre(){if(location.hash==='#bug'&&vue!=='bug')ctxBug={...contexteBug(),...(ctxBug.fige||{})};arreter();quitterSimu();if(obsFils){obsFils.disconnect();obsFils=null}let h=location.hash.slice(1)||'accueil',f=VUES[h],arg;
  if(!f||h.endsWith('-')){const m=h.match(/^(cours|carte|atelier|simu)-([a-z]+)$/);if(m&&(m[1]==='atelier'?GEN[m[2]]:m[1]==='simu'?SIM.MISSIONS.some(x=>x.id===m[2]):TH[m[2]])){f=VUES[m[1]+'-'];arg=m[2]}else{h='accueil';f=VUES.accueil}}
  if(h==='session'&&!D.ses){h='examen';f=VUES.examen}if(h==='simu-bilan'&&!simBilan){h='simu';f=VUES.simu}if(h==='bilan'&&!bilan){h='progres';f=VUES.progres}if(h==='memo'&&!mem){h='entrainement';f=VUES.entrainement}
- const meme=vue===h;vue=h;$('#app').innerHTML=f(arg);const racine=/^(cours|carte)/.test(h)?'cours':/^(atelier|memo|entr|simu)/.test(h)?'entrainement':/^(exam)/.test(h)||(h==='session'||h==='bilan')?'examen':h==='bug'?'progres':h;
+ const meme=vue===h;vue=h;$('#app').innerHTML=f(arg);const racine=/^(cours|carte)/.test(h)?'cours':/^simu/.test(h)?'simu':/^(atelier|memo|entr)/.test(h)?'entrainement':/^(exam)/.test(h)||(h==='session'||h==='bilan')?'examen':h==='bug'?'accueil':h;
  $$('#nav a').forEach(a=>a.getAttribute('href')==='#'+racine?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.body.classList.toggle('plein',h==='session'||f===VUES['simu-']);
- document.title=(({accueil:'',cours:'Cours',entrainement:'Exercices',examen:'Examen blanc',progres:'Progrès'})[racine]||'')+(racine==='accueil'?'':' · ')+'Coastline';
+ document.title=(({accueil:'',cours:'Cours',simu:'Simulateur 3D',entrainement:'Exercices',examen:'Examen blanc',progres:'Progrès'})[racine]||'')+(racine==='accueil'?'':' · ')+'Coastline';
  if(!meme||h==='session'||h==='memo'||h.startsWith('atelier'))scrollTo(0,0);if(h==='session'||h==='memo'||h.startsWith('atelier')){const t=$('.enonce');if(t)t.focus({preventScroll:true})}if(f.apres)f.apres(arg)}
 function confirmer(txt,a,oui){$('#conf').innerHTML=`<div class="exp ko"><p>${txt}</p><div class="rang">${bouton(a,'',oui,'danger')}${bouton('annuler','','Annuler')}</div></div>`;$('#conf').scrollIntoView({block:'nearest'})}
 const ACT={
