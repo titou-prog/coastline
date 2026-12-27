@@ -990,20 +990,6 @@ th{
   border-color: var(--line);
 }
 
-.\!ligne {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  -moz-column-gap: 1.5rem;
-       column-gap: 1.5rem;
-  row-gap: 0.5rem;
-  border-bottom-width: 1px;
-  border-color: var(--line);
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  text-decoration-line: none;
-}
-
 .ligne {
   display: flex;
   flex-wrap: wrap;
@@ -1018,17 +1004,8 @@ th{
   text-decoration-line: none;
 }
 
-.\!ligne>div:first-child{
-  flex:1 1 240px !important
-}
-
 .ligne>div:first-child{
   flex:1 1 240px
-}
-
-.\!ligne .rang {
-  margin-top: 0px;
-  gap: 0.5rem;
 }
 
 .ligne .rang {
@@ -2689,16 +2666,17 @@ body:has(.tec) #pied{
   display:none
 }
 
-#bugf{
-  display:block;
-  width:100%;
-  height:600px;
-  margin-top:24px;
-  border:0;
-  border-radius:12px;
-  background:#fff;
-  color-scheme:light;
-  padding:4px 14px
+.note.ko{
+  color:var(--ko);
+  font-weight:600
+}
+
+#bugz h2 label{
+  font:inherit
+}
+
+#bugaide{
+  margin-bottom:12px
 }
 
 </style>
@@ -7139,7 +7117,7 @@ BANQUE.push(
 );
 
 /* ===== Journal des erreurs, joint aux signalements ===== */
-const VERSION='2026.12.27-f3acf',TALLY='RWLOPd';
+const VERSION='2026.12.27-ceff5',SUPA='https://fiqphwlhjqjgvrlkooqy.supabase.co/rest/v1/signalements',CLEPUB='sb_publishable_G3iVOidAwgJMWqkfbkP8xQ_NGuu_Hh3';
 let JOURNAL=[];try{JOURNAL=JSON.parse(localStorage.getItem('coastline.err')||'[]');if(!Array.isArray(JOURNAL))JOURNAL=[]}catch(e){JOURNAL=[]}
 const consigner=t=>{JOURNAL=[...JOURNAL,{d:new Date().toISOString().slice(0,16),v:VERSION,e:location.hash,t:String(t).slice(0,300)}].slice(-5);try{localStorage.setItem('coastline.err',JSON.stringify(JOURNAL))}catch(e){}};
 addEventListener('error',e=>consigner((e.message||'erreur')+' @'+(e.lineno||0)+':'+(e.colno||0)));addEventListener('unhandledrejection',e=>consigner('promesse : '+(e.reason&&e.reason.message||e.reason)));
@@ -8047,15 +8025,30 @@ let ctxBug={};
 const contexteBug=()=>{const c={ecran:vue||'accueil'};if(simu&&simu.g){const S=simu.g.S;c.mission=`${simu.id}, objectif ${S.et}, étape ${S.ei}, position ${Math.round(S.x)}/${Math.round(S.y)}, cap ${Math.round(S.cap)}, ${S.v.toFixed(1)} nd, ${Math.round(S.t)} s${S.panneau?', panneau '+S.panneau.type:''}${S.quest.length?', question ouverte':''}`;if(simu.err)c.mission+=' | 3D : '+String(simu.err.message||simu.err).slice(0,200)}if(vue==='session'&&D.ses)c.question=D.ses.ids[D.ses.i];return c};
 const technique=()=>{const c=ctxBug,x=[];if(c.mission)x.push('Simulateur : '+c.mission);if(c.question)x.push('Question '+c.question+(QI[c.question]?' : '+QI[c.question].q:''));return{version:VERSION,ecran:c.ecran||'accueil',contexte:x.join(' | ').slice(0,700),appareil:`${navigator.userAgent.slice(0,250)} | ${innerWidth} × ${innerHeight}, densité ${window.devicePixelRatio||1} | installée : ${installee()?'oui':'non'} | voix : ${PARLE?'oui':'non'}`,erreurs:JOURNAL.slice(-3).map(j=>`${j.d}, ${j.v}, ${j.e||'#accueil'} : ${j.t}`).join(' | ').slice(0,900)}};
 const NOMSBUG={version:'Version',ecran:'Écran',contexte:'Contexte',appareil:'Appareil',erreurs:'Dernières erreurs'};
-const lienBug=cadre=>{const t=technique();return `https://tally.so/${cadre?'embed':'r'}/${TALLY}?`+[...(cadre?['hideTitle=1','alignLeft=1']:[]),'type='+encodeURIComponent(ctxBug.question?'Une question ou un cours contient une erreur':''),...Object.keys(t).map(k=>k+'='+encodeURIComponent(t[k]))].join('&')};
-VUES.bug=()=>{const t=technique(),ligne=navigator.onLine!==false;return `<section class="tete"><div class="cont lire"><h1>Rapporter un bug</h1><p class="chapo">Décrivez le problème en quelques mots, sans compte à créer. L’appli ajoute elle-même les informations techniques.</p></div></section>
-<section class="cont lire">${!ligne?`<div class="exp ko"><b>Pas de connexion</b><p>Le signalement s’envoie par internet. Reconnectez-vous, puis réessayez.</p></div><div class="rang">${bouton('bugR','p','Réessayer')}</div>`:HEBERGE?`<iframe id="bugf" title="Formulaire de signalement" src="${esc(lienBug(true))}"></iframe><p class="note">Le formulaire ne s’affiche pas ? <a href="${esc(lienBug(false))}" target="_blank" rel="noopener">L’ouvrir dans une nouvelle page</a></p>`:`<div class="rang"><a class="btn p" id="bugl" href="${esc(lienBug(false))}" target="_blank" rel="noopener">Ouvrir le formulaire</a></div>`}
+const TYPESBUG=[['marche','Quelque chose ne marche pas'],['affichage','L’affichage est mauvais'],['contenu','Une question ou un cours contient une erreur'],['idee','Une idée d’amélioration']];
+let envoiBug=false;
+const bugD=()=>D.bug||(D.bug={t:ctxBug.question?'contenu':'',m:''});
+const motBug=(t,ko)=>{const m=$('#bugm');if(m){m.textContent=t;m.className=ko?'note ko':'note'}};
+VUES.bug=()=>{const t=technique(),b=bugD();return `<section class="tete"><div class="cont lire"><h1>Rapporter un bug</h1><p class="chapo">Décrivez le problème en quelques mots, sans compte à créer. L’appli ajoute elle-même les informations techniques.</p></div></section>
+<section class="cont lire" id="bugz">${HEBERGE?`<h2 id="bugt">De quoi s’agit-il ?</h2><div class="choix" role="group" aria-labelledby="bugt">${TYPESBUG.map(([k,l])=>`<button data-a="bugT" data-v="${k}" aria-pressed="${b.t===k}"><b>${l}</b></button>`).join('')}</div>
+<h2><label for="bugd">Votre message</label></h2><p id="bugaide">Ce que vous faisiez, ce que vous attendiez, ce que vous avez vu. N’indiquez ni nom ni information personnelle.</p><div class="num"><textarea id="bugd" rows="6" maxlength="3000" aria-describedby="bugaide">${esc(b.m)}</textarea></div>
+<div class="rang"><button class="btn p" data-a="bugE">Envoyer</button><button class="btn" data-a="bugC" id="bugc" hidden>Copier le message</button></div><p class="note" id="bugm" role="status"></p>`:`<p>Cette version ne peut pas envoyer de message. Passez par l’appli en ligne.</p><div class="rang"><a class="btn p" id="bugl" href="https://titou-prog.github.io/coastline/#bug" target="_blank" rel="noopener">Ouvrir l’appli en ligne</a></div>`}
 <details class="tec"><summary>Informations techniques jointes</summary><dl>${Object.keys(t).filter(k=>t[k]).map(k=>`<dt>${NOMSBUG[k]}</dt><dd>${esc(t[k])}</dd>`).join('')}</dl></details>
-<p class="note">Le formulaire est hébergé par Tally. Votre message n’est pas publié.</p></section>`};
+${HEBERGE?'<p class="note">Votre message n’est pas public. Il sert seulement à corriger et améliorer l’appli.</p>':''}</section>`};
+VUES.bug.apres=()=>{const t=$('#bugd');if(t)t.addEventListener('input',()=>{bugD().m=t.value;sauver()})};
+async function envoyerBug(){const b=bugD(),m=b.m.trim();if(envoiBug)return;
+ if(!b.t){motBug('Choisissez d’abord le type de problème.',1);$('[data-a=bugT]').focus();return}
+ if(m.length<10){motBug('Décrivez le problème en quelques mots (10 caractères au moins).',1);$('#bugd').focus();return}
+ envoiBug=true;const e=$('[data-a=bugE]');e.disabled=true;e.textContent='Envoi…';motBug('');const stop=new AbortController(),mn=setTimeout(()=>stop.abort(),15000);let code=0;
+ try{const r=await fetch(SUPA,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',apikey:CLEPUB,Prefer:'return=minimal'},body:JSON.stringify({type:b.t,message:m.replace(/\u0000/g,''),...technique()})});code=r.status}catch(x){}
+ clearTimeout(mn);envoiBug=false;
+ if(code===201){delete D.bug;ctxBug={};JOURNAL=[];try{localStorage.removeItem('coastline.err')}catch(x){}sauver();if(vue==='bug'){$('#bugz').innerHTML=`<div class="exp ok"><b>Merci, votre signalement est envoyé.</b><p>Il sera étudié, et l’appli corrigée si besoin.</p></div><div class="rang"><a class="btn p" href="#accueil">Retour à l’accueil</a></div>`;scrollTo(0,0)}return}
+ const f=$('[data-a=bugE]');if(!f)return;f.disabled=false;f.textContent='Envoyer';$('#bugc').hidden=false;
+ motBug(code===429?'Trop de signalements ont été envoyés récemment. Réessayez dans une heure : votre message est gardé ici.':code?'Le service ne répond pas correctement. Réessayez plus tard : votre message est gardé ici.':'Pas de connexion au service. Vérifiez internet, puis réessayez : votre message est gardé ici.',1)}
 
 /* ===== Navigation et événements ===== */
 let vue='';
-function rendre(){if(location.hash==='#bug'&&vue!=='bug')ctxBug={...contexteBug(),...(ctxBug.fige||{})};arreter();quitterSimu();if(obsFils){obsFils.disconnect();obsFils=null}let h=location.hash.slice(1)||'accueil',f=VUES[h],arg;if(D.bug)delete D.bug;
+function rendre(){if(location.hash==='#bug'&&vue!=='bug')ctxBug={...contexteBug(),...(ctxBug.fige||{})};arreter();quitterSimu();if(obsFils){obsFils.disconnect();obsFils=null}let h=location.hash.slice(1)||'accueil',f=VUES[h],arg;
  if(!f||h.endsWith('-')){const m=h.match(/^(cours|carte|atelier|simu)-([a-z]+)$/);if(m&&(m[1]==='atelier'?GEN[m[2]]:m[1]==='simu'?SIM.MISSIONS.some(x=>x.id===m[2]):TH[m[2]])){f=VUES[m[1]+'-'];arg=m[2]}else{h='accueil';f=VUES.accueil}}
  if(h==='session'&&!D.ses){h='examen';f=VUES.examen}if(h==='simu-bilan'&&!simBilan){h='simu';f=VUES.simu}if(h==='bilan'&&!bilan){h='progres';f=VUES.progres}if(h==='memo'&&!mem){h='entrainement';f=VUES.entrainement}
  const meme=vue===h;vue=h;$('#app').innerHTML=f(arg);const racine=/^(cours|carte)/.test(h)?'cours':/^(atelier|memo|entr|simu)/.test(h)?'entrainement':/^(exam)/.test(h)||(h==='session'||h==='bilan')?'examen':h==='bug'?'progres':h;
@@ -8065,8 +8058,10 @@ function rendre(){if(location.hash==='#bug'&&vue!=='bug')ctxBug={...contexteBug(
 function confirmer(txt,a,oui){$('#conf').innerHTML=`<div class="exp ko"><p>${txt}</p><div class="rang">${bouton(a,'',oui,'danger')}${bouton('annuler','','Annuler')}</div></div>`;$('#conf').scrollIntoView({block:'nearest'})}
 const ACT={
  corne:v=>corne(v),
- bugQ:v=>{ctxBug={fige:{question:v}};location.hash='bug'},
- bugR:()=>rendre(),
+ bugT:v=>{bugD().t=v;sauver();$$('[data-a=bugT]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));motBug('')},
+ bugQ:v=>{D.bug={t:'contenu',m:D.bug?D.bug.m:''};ctxBug={fige:{question:v}};location.hash='bug'},
+ bugE:()=>envoyerBug(),
+ bugC:()=>{const t=technique(),x=bugD().m+'\n\n'+Object.keys(t).filter(k=>t[k]).map(k=>NOMSBUG[k]+' : '+t[k]).join('\n'),non=()=>motBug('Copie refusée par le navigateur.',1);try{navigator.clipboard.writeText(x).then(()=>motBug('Message copié.'),non)}catch(e){non()}},
  installer:()=>{const i=invite;if(!i)return;invite=null;i.prompt();if(i.userChoice)i.userChoice.then(()=>{if(vue==='accueil'||vue==='progres')rendre()})},
  marque:v=>{const m=MARQUES[v];$('#info').innerHTML=`<div class="fiche">${fig('m:'+v)}<p>${typo(`<b>${m.n}</b><br>${m.cote}<br>${m.ry?'Feu : '+m.ry.toLowerCase():''}`)}</p></div>`},
  jour:()=>{const a=shuf(dues()).sort((x,y)=>D.q[x.id].b-D.q[y.id].b),v=shuf(Q.filter(q=>!D.q[q.id])),r=shuf(Q.filter(q=>D.q[q.id]&&!a.includes(q)));lancer(shuf([...a.slice(0,14),...v,...a.slice(14),...r].slice(0,20)).map(q=>q.id),'Révision du jour')},
