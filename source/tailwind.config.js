@@ -1,0 +1,1 @@
+module.exports={content:['./src/*.js','./src/index.html'],theme:{extend:{colors:{bg:'var(--bg)',ink:'var(--ink)',mut:'var(--mut)',line:'var(--line)'},fontFamily:{sans:['Barlow','system-ui','sans-serif'],titre:['"Barlow Condensed"','"Arial Narrow"','sans-serif']}}}}
