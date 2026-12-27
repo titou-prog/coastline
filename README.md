@@ -6,7 +6,7 @@ Le simulateur utilise three.js (licence MIT). Ses plans sont simplifiés : ne pa
 
 Adresse : https://titou-prog.github.io/coastline/
 
-Un problème ? Dans l’appli, « Rapporter un bug », ou directement dans les [tickets](https://github.com/titou-prog/coastline/issues).
+Un problème ? Dans l’appli, « Rapporter un bug ».
 
 Les sources sont dans `source/`, le mode d’emploi dans `CLAUDE.md`.
 
