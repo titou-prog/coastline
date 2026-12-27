@@ -1395,11 +1395,6 @@ article li {
   color:var(--ko)
 }
 
-.op.non{
-  animation:non .35s;
-  border-color:var(--ko)
-}
-
 .exp {
   margin-top: 1rem;
   border-radius: 0.75rem;
@@ -2553,6 +2548,69 @@ body.plein{
   .scom{
     gap:10px
   }
+}
+
+.cti{
+  font:600 17px/1.3 Barlow,system-ui,sans-serif;
+  margin:18px 0 8px
+}
+
+.cvi{
+  padding:14px 16px;
+  border:2px dashed var(--line);
+  border-radius:12px;
+  color:var(--mut)
+}
+
+.cba{
+  margin-top:12px
+}
+
+.cms{
+  display:grid;
+  gap:6px
+}
+
+.cms button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:46px;
+  padding:8px 12px;
+  text-align:left;
+  line-height:1.3;
+  border-radius:10px;
+  border:2px solid var(--mag);
+  background:var(--bg)
+}
+
+.cms b{
+  font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;
+  color:var(--mag);
+  min-width:14px
+}
+
+.cms span{
+  flex:1
+}
+
+.cms i{
+  font-style:normal;
+  color:var(--mut)
+}
+
+.cms button.ko{
+  border-color:var(--ko);
+  background:var(--kof)
+}
+
+.cms button:disabled{
+  border-color:var(--ok)
+}
+
+.cms button:disabled b{
+  color:var(--ok)
 }
 
 </style>
@@ -7192,14 +7250,25 @@ const GEN={
   ()=>{const m=pick([2.4,3.6,4.8,6]),b=pick([.5,1,1.5]),n=pick([1,2,3,4]),k=[0,1,3,6,9][n];return[`Basse mer ${nb(b)} m, marnage ${nb(m)} m. Hauteur de marée ${pl(n,'heure')} après la basse mer (règle des douzièmes) ?`,b+m*k/12,'m',.015,`${pl(k,'douzième')} de ${nb(m)} m = ${nb(m*k/12)} m. ${nb(b)} + ${nb(m*k/12)} = ${nb(b+m*k/12)} m.`]}];
   const[q,rep,u,tol,e]=pick(G)();return {q,num:rep,u,tol,e,f:''}},
  mayday(){const n=pick(['Ariane','Belle-Île','Coquelicot','Étoile Filante']),k=2+rnd(5),na=pick(['Voie d’eau importante, nous coulons','Incendie dans le compartiment moteur','Nous avons heurté un rocher, le bateau s’enfonce']),po=pick(['Position : 43 degrés 02 Nord, 6 degrés 12 Est','Position : 2 milles dans le sud de la pointe','Position : 47 degrés 28 Nord, 3 degrés 07 Ouest']);
-  return {q:'Touchez les étapes dans l’ordre du message de détresse.',ord:['J’appuie sur DISTRESS, puis je passe sur le canal 16','« MAYDAY, MAYDAY, MAYDAY »',`« Ici ${n}, ${n}, ${n} »`,`« MAYDAY ${n}, MMSI 227 … »`,`« ${po} »`,`« ${na} »`,'« Je demande une assistance immédiate »',`« Nous sommes ${k} personnes à bord »`,'« À vous »'],e:'Appel, identité, position, nature de la détresse, aide demandée, personnes à bord. La position passe avant le récit : si la liaison coupe, on sait où vous chercher.'}}
+  return {q:'Composez l’appel de détresse, étape par étape. Pour retirer une phrase, touchez-la dans votre message.',ord:['J’appuie sur DISTRESS, puis je passe sur le canal 16','« MAYDAY, MAYDAY, MAYDAY »',`« Ici ${n}, ${n}, ${n} »`,`« MAYDAY ${n}, MMSI 227 … »`,`« ${po} »`,`« ${na} »`,'« Je demande une assistance immédiate »',`« Nous sommes ${k} personnes à bord »`,'« À vous »'],e:'Appel, identité, position, nature de la détresse, aide demandée, personnes à bord. La position passe avant le récit : si la liaison coupe, on sait où vous chercher.'}}
 };
 let at=null;
-function nouvel(a){at={a,x:GEN[a](),fait:false,s:at&&at.a===a?at.s:0,n:at&&at.a===a?at.n:0,k:at&&at.a===a?at.k:0,pos:0,err:0};if(at.x.ord)at.mel=shuf(at.x.ord)}
+/* Message à composer : on ajoute, on retire, on ne vérifie qu'à la demande */
+let compo=null;
+const RAPPEL='Ordre à suivre : signal d’appel, identité, position, nature du problème, aide ou situation, personnes à bord, « À vous ».';
+function dessinerCompo(){const C=compo,e=$('#compo');if(!e||!C)return;const reste=C.mel.filter(i=>!C.c.includes(i)),y=C.fin;
+ e.innerHTML=`<h2 class="cti">Votre message</h2>${C.c.length?`<ol class="cms">${C.c.map((k,i)=>`<li><button data-a="cRet" data-v="${i}" class="${i===C.ko?'ko':''}" ${y?'disabled':''} aria-label="Retirer : ${esc(C.txt(k))}"><b>${i+1}</b><span>${typo(C.txt(k))}</span>${y?'':'<i aria-hidden="true">✕</i>'}</button></li>`).join('')}</ol>`:'<p class="cvi">Touchez une phrase ci-dessous pour commencer.</p>'}
+<div id="cmsg" aria-live="polite">${C.note?`<div class="exp ko"><p>${typo(C.note)}</p></div>`:''}</div>${y?'':`<div class="rang cba"><button class="btn p" data-a="cOk" ${C.c.length?'':'disabled'}>${C.bouton}</button><button class="btn" data-a="cDer" ${C.c.length?'':'disabled'}>Retirer la dernière</button><button class="btn" data-a="cVid" ${C.c.length?'':'disabled'}>Tout effacer</button></div>${reste.length?`<h2 class="cti">Phrases disponibles</h2><div class="ops" id="etapes">${reste.map(k=>`<button class="op" data-a="cAj" data-v="${k}"><span>${typo(C.txt(k))}</span></button>`).join('')}</div>`:''}`}`}
+function noteCompo(t,ko=-1){compo.note=t;compo.ko=ko;dessinerCompo();$('#cmsg').scrollIntoView({block:'nearest'})}
+/* renvoie true si l'ordre est bon ; une phrase manquante n'est pas comptée comme une erreur */
+function verifierOrdre(){const C=compo,k=C.c.findIndex((x,i)=>x!==i);if(k<0){if(C.c.length===C.n)return true;noteCompo(`Le début est bon, mais le message est incomplet : il manque ${pl(C.n-C.c.length,'phrase')}.`);return false}
+ C.err();noteCompo(`${k?(k>1?`Les ${k} premières phrases sont bien placées. `:'La première phrase est bien placée. '):''}La phrase n° ${k+1} n’est pas à sa place : touchez-la pour la retirer. ${RAPPEL}`,k);return false}
+function nouvel(a){at={a,x:GEN[a](),fait:false,s:at&&at.a===a?at.s:0,n:at&&at.a===a?at.n:0,k:at&&at.a===a?at.k:0,pos:0,err:0};if(at.x.ord){const x=at.x;compo={n:x.ord.length,c:[],ko:-1,note:'',mel:shuf(x.ord.map((_,i)=>i)),txt:i=>x.ord[i],bouton:'Vérifier le message',err:()=>{at.err++},ok:()=>{if(verifierOrdre()){compo.fin=1;compo.note='';dessinerCompo();finAtelier(!at.err,at.err?`Message correct, après ${pl(at.err,'essai')} à corriger. `:'')}}}}}
 VUES['atelier-']=a=>{const A=ATELIERS.find(x=>x[0]===a);if(!at||at.a!==a)nouvel(a);const x=at.x;
 return `<section class="qcm"><div class="qh"><span>${A[1]}</span><b>Série : ${at.s}</b><a class="lien" href="#entrainement">Quitter</a></div><div class="qz ${x.f||x.son?'':'seul'}">${x.f||x.son?`<div class="qf" id="af">${x.f||`<div class="hp"><button class="btn p" data-a="corne" data-v="${x.son}">Écouter le signal</button></div>`}</div>`:''}<div><h1 class="enonce" tabindex="-1">${typo(x.q)}</h1>
-${x.ord?`<ol id="msg" class="msg"></ol><div class="ops" id="etapes">${at.mel.map((t,i)=>`<button class="op" data-a="etape" data-v="${i}"><span>${typo(t)}</span></button>`).join('')}</div>`:x.num!==undefined?`<form id="fn" class="num"><label for="rep">Réponse en ${x.u}</label><div><input id="rep" inputmode="decimal" autocomplete="off"><button class="btn p">Vérifier</button></div></form>`:`<div class="ops">${x.ops.map((o,i)=>`<button class="op" data-a="rep" data-v="${i}"><b>${'ABCD'[i]}</b><span>${typo(o)}</span></button>`).join('')}</div>`}
+${x.ord?`<div id="compo"></div>`:x.num!==undefined?`<form id="fn" class="num"><label for="rep">Réponse en ${x.u}</label><div><input id="rep" inputmode="decimal" autocomplete="off"><button class="btn p">Vérifier</button></div></form>`:`<div class="ops">${x.ops.map((o,i)=>`<button class="op" data-a="rep" data-v="${i}"><b>${'ABCD'[i]}</b><span>${typo(o)}</span></button>`).join('')}</div>`}
 <div id="retour" aria-live="polite"></div></div></div></section>`};
+VUES['atelier-'].apres=()=>{if(at&&at.x.ord)dessinerCompo()};
 function finAtelier(ok,txt=''){const x=at.x;at.fait=true;at.n++;if(ok){at.s++;at.k++}else at.s=0;const r=D.at[at.a]||{r:0,n:0,k:0};r.n++;if(ok)r.k++;r.r=Math.max(r.r,at.s);D.at[at.a]=r;sauver();$('.qh b').textContent='Série : '+at.s;if(x.f2)$('#af').innerHTML=x.f2+(x.son?bouton('corne',x.son,'Réécouter','s'):'');
  $('#retour').innerHTML=`<div class="exp ${ok?'ok':'ko'}"><b>${ok?'Juste':'Faux'}</b><p>${txt}${typo(x.e)}</p></div><div class="rang">${bouton('suite',at.a,'Suivant','p')}</div>`;$('#retour .btn').scrollIntoView({block:'nearest'})}
 
@@ -7838,8 +7907,9 @@ function noteP(m,ko){const e=$('#pmsg');if(e)e.innerHTML=m?`<div class="exp ${ko
 function dessinerP(){const Z=simu,P=Z.g.S.panneau,p=Z.p,s=$('#sq');let h='';
  if(P.type==='tri')h=`<p class="note">Touchez tous les bons gestes, puis validez.</p><div class="ops">${p.ord.map(i=>`<button class="op" data-a="pTri" data-v="${i}" aria-pressed="false"><span>${typo(P.items[i][0])}</span></button>`).join('')}</div><div id="pmsg" aria-live="polite"></div><div class="rang"><button class="btn p" data-a="pTriOk">Valider</button></div>`;
  else if(P.type==='moteur')h=`<p class="note">Le moteur s’est arrêté. Contrôlez, réparez, puis redémarrez.</p><div class="ops deux">${PANNES_M.map(([n],i)=>`<button class="op" data-a="pMot" data-v="${i}"><span>${n}</span></button>`).join('')}<button class="op dem" data-a="pDem"><span>Démarrer le moteur</span></button></div><div id="pmsg" aria-live="polite"></div><div class="rang" id="prep"></div>`;
- else h=`<div class="vhf"><div class="vhl"><b id="vcan">${String(p.can).padStart(2,'0')}</b><span id="vw">${p.w} W</span><span id="vet">${p.dsc?'ALERTE ENVOYÉE':'VEILLE'}</span></div><div class="vhb"><button data-a="vCan" data-v="-1" aria-label="Canal précédent">CH −</button><button data-a="vCan" data-v="1" aria-label="Canal suivant">CH +</button><button data-a="v16">16</button><button data-a="vW">1 / 25 W</button></div><div class="vhd"><button id="vdis" class="${p.cap?'ouv':''}" ${p.dsc?'disabled':''}><span>${p.dsc?'Alerte numérique partie':p.cap?'Maintenez 3 secondes : DISTRESS':'Soulever le capot DISTRESS'}</span><i></i></button></div></div><p class="note" id="vaide">Réglez la VHF comme il faut, puis composez votre message en touchant les phrases dans l’ordre.</p><ol class="msg" id="vmsg"></ol><div class="ops" id="vlig">${p.ord.map(i=>`<button class="op" data-a="vLig" data-v="${i}"><span>${typo(i<0?P.faux:P.lignes[i])}</span></button>`).join('')}</div><div id="pmsg" aria-live="polite"></div>`;
+ else h=`<div class="vhf"><div class="vhl"><b id="vcan">${String(p.can).padStart(2,'0')}</b><span id="vw">${p.w} W</span><span id="vet">${p.dsc?'ALERTE ENVOYÉE':'VEILLE'}</span></div><div class="vhb"><button data-a="vCan" data-v="-1" aria-label="Canal précédent">CH −</button><button data-a="vCan" data-v="1" aria-label="Canal suivant">CH +</button><button data-a="v16">16</button><button data-a="vW">1 / 25 W</button></div><div class="vhd"><button id="vdis" class="${p.cap?'ouv':''}" ${p.dsc?'disabled':''}><span>${p.dsc?'Alerte numérique partie':p.cap?'Maintenez 3 secondes : DISTRESS':'Soulever le capot DISTRESS'}</span><i></i></button></div></div><p class="note" id="vaide">Réglez la VHF comme il faut, puis composez votre message. Pour retirer une phrase, touchez-la dans votre message.</p><div id="compo"></div><div id="pmsg" aria-live="polite"></div>`;
  s.innerHTML=`<div class="sqi"><h1 class="enonce" tabindex="-1">${typo(P.titre)}</h1>${h}</div>`;
+ if(P.type==='vhf'){compo={n:P.lignes.length,c:[],ko:-1,note:'',mel:p.ord,txt:i=>i<0?P.faux:P.lignes[i],bouton:'Émettre',err:()=>{p.err++},ok:emettreVhf};dessinerCompo()}
  const d=$('#vdis');if(d){let t0=0;const stop=()=>{clearInterval(Z.pTic);if(d.isConnected&&!p.dsc)d.lastChild.style.width='0'};const go=e=>{e.preventDefault();if(p.dsc)return;if(!p.cap){p.cap=1;d.classList.add('ouv');d.firstChild.textContent='Maintenez 3 secondes : DISTRESS';return}if(!P.distress){p.err++;noteP('Pas ici : DISTRESS est réservé à un danger grave et imminent. Pour une panne, restez à la voix, en PAN PAN.',1);return}try{d.setPointerCapture(e.pointerId)}catch(x){}t0=performance.now();clearInterval(Z.pTic);Z.pTic=setInterval(()=>{const k=(performance.now()-t0)/3000;d.lastChild.style.width=Math.min(100,k*100)+'%';if(k>=1){clearInterval(Z.pTic);p.dsc=1;d.disabled=true;d.firstChild.textContent='Alerte numérique partie';$('#vet').textContent='ALERTE ENVOYÉE';noteP('Votre MMSI et votre position sont partis sur le canal 70. Passez maintenant à la voix.')}},60)};
   d.addEventListener('pointerdown',go);['pointerup','pointercancel'].forEach(t=>d.addEventListener(t,stop));d.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)go(e)});d.addEventListener('keyup',stop);d.addEventListener('contextmenu',e=>e.preventDefault())}}
 function finP(txt){const Z=simu,P=Z.g.S.panneau,e=Z.p.err;Z.p.fin=1;$$('#sq .op').forEach(b=>{b.disabled=true});noteP('');$('#pmsg').innerHTML=`${txt?`<div class="exp radio"><p>${typo(txt)}</p></div>`:''}<div class="exp ${e?'ko':'ok'}"><b>${e?`Réussi, avec ${pl(e,'erreur')}`:'Sans faute, +15 points'}</b><p>${typo(P.e)}</p></div><div class="rang">${bouton('pSuite','','Continuer','p')}</div>`;cadrer();$('#pmsg .btn').scrollIntoView({block:'nearest'})}
@@ -7851,11 +7921,13 @@ Object.assign(ACTSIM,{
  pRep(){const Z=simu,p=Z.p;if(p.fin)return;p.rep=1;$('#prep').innerHTML='';noteP('C’est fait. Vous pouvez redémarrer.')},
  pDem(){const Z=simu,P=Z.g.S.panneau,p=Z.p;if(p.fin)return;if(!p.rep){p.err++;noteP('Le moteur ne part pas, et la batterie se vide. Cherchez d’abord la cause.',1);return}finP('Le moteur tourne rond.')},
  vCan(v){const p=simu.p,i=CANAUX.indexOf(p.can);p.can=CANAUX[(i+ +v+CANAUX.length)%CANAUX.length];$('#vcan').textContent=String(p.can).padStart(2,'0')},
- v16(){simu.p.can=16;$('#vcan').textContent='16'},vW(){const p=simu.p;p.w=p.w===1?25:1;$('#vw').textContent=p.w+' W'},
- vLig(v,b){const Z=simu,P=Z.g.S.panneau,p=Z.p;if(p.fin)return;v=+v;const non=t=>{p.err++;b.classList.remove('non');void b.offsetWidth;b.classList.add('non');noteP(t,1)};
-  if(p.can!==16)return non('Personne ne vous entend ici. Les secours veillent un seul canal pour la détresse et l’urgence, le 16.');if(p.w!==25)return non('Puissance trop faible. Au large, passez à 25 W.');if(P.distress&&!p.dsc)return non('Déclenchez d’abord l’alerte numérique : capot, puis bouton DISTRESS.');
-  if(v<0)return non(P.distress?'Le bateau coule : le danger est grave et imminent. Quel mot annonce la détresse ?':'Personne n’est en danger immédiat. Quel mot annonce une urgence ?');if(v!==p.etape)return non(v===3-(P.distress?0:1)?'La position vient juste après l’identité du navire.':'Pas encore : appel, identité, position, nature, aide, personnes à bord.');
-  noteP('');$('#vmsg').insertAdjacentHTML('beforeend',`<li>${typo(P.lignes[v])}</li>`);b.remove();p.etape++;if(p.etape===P.lignes.length)finP(P.reponse)}});
+ v16(){simu.p.can=16;$('#vcan').textContent='16'},vW(){const p=simu.p;p.w=p.w===1?25:1;$('#vw').textContent=p.w+' W'}
+});
+function emettreVhf(){const Z=simu,P=Z.g.S.panneau,p=Z.p;if(!p||p.fin)return;const non=(t,k)=>{p.err++;noteCompo(t,k)};noteP('');
+ if(p.can!==16)return non('Personne ne vous entend ici. Les secours veillent un seul canal pour la détresse et l’urgence, le 16.');if(p.w!==25)return non('Puissance trop faible. Au large, passez à 25 W.');if(P.distress&&!p.dsc)return non('Déclenchez d’abord l’alerte numérique : capot, puis bouton DISTRESS.');
+ const f=compo.c.indexOf(-1);if(f>=0)return non(P.distress?'Le bateau coule : le danger est grave et imminent. PAN PAN ne suffit pas, retirez cette phrase.':'Personne n’est en danger immédiat : c’est une urgence, pas une détresse. Retirez cette phrase.',f);
+ if(verifierOrdre()){compo.fin=1;compo.note='';dessinerCompo();finP(P.reponse)}}
+
 function sonMoteur(Z){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const g=AC.createGain(),f=AC.createBiquadFilter(),a=AC.createOscillator(),b=AC.createOscillator();a.type='sawtooth';b.type='square';f.type='lowpass';f.frequency.value=240;g.gain.value=0;a.connect(f);b.connect(f);f.connect(g);g.connect(AC.destination);a.start();b.start();
  Z.moteurV=(v,on)=>{const t=AC.currentTime,r=34+Math.abs(v)*3.2;a.frequency.setTargetAtTime(r,t,.2);b.frequency.setTargetAtTime(r*.503,t,.2);f.frequency.setTargetAtTime(180+Math.abs(v)*22,t,.2);g.gain.setTargetAtTime(on?.05+Math.abs(v)*.0025:0,t,.15)};Z.moteur=()=>{try{a.stop();b.stop();g.disconnect()}catch(e){}}}catch(e){}}
 function noteSimu(S){const n=S.rep.length,k=S.rep.filter(r=>r.ok).length;if(S.fin!=='ok')return 0;return !S.fautes.length&&k/Math.max(1,n)>=.9?3:S.pts>=95?2:1}
@@ -7906,7 +7978,11 @@ const ACT={
  plier:(v,b)=>{const p=b.parentNode.classList.toggle('plie');b.setAttribute('aria-expanded',!p);fils()},
  voir:(v,b)=>{b.classList.remove('cache');b.setAttribute('aria-label',b.textContent)},trous:()=>{trous=!trous;rendre()},
  rep:(v,b)=>{if(at.fait)return;const x=at.x;$$('.op').forEach((o,i)=>{o.disabled=true;if(x.ops[i]===x.bon)o.classList.add('ok');else if(i===+v)o.classList.add('ko')});finAtelier(x.ops[+v]===x.bon)},
- etape:(v,b)=>{if(at.fait)return;const x=at.x;if(at.mel[+v]===x.ord[at.pos]){$('#msg').insertAdjacentHTML('beforeend',`<li>${typo(x.ord[at.pos])}</li>`);b.remove();at.pos++;if(at.pos===x.ord.length)finAtelier(!at.err,at.err?`Message complet, avec ${pl(at.err,'erreur')} d’ordre. `:'')}else{at.err++;b.classList.remove('non');void b.offsetWidth;b.classList.add('non')}},
+ cAj:v=>{const C=compo;if(!C||C.fin)return;C.c.push(+v);C.ko=-1;C.note='';dessinerCompo()},
+ cRet:v=>{const C=compo;if(!C||C.fin)return;C.c.splice(+v,1);C.ko=-1;C.note='';dessinerCompo()},
+ cDer:()=>{const C=compo;if(!C||C.fin)return;C.c.pop();C.ko=-1;C.note='';dessinerCompo()},
+ cVid:()=>{const C=compo;if(!C||C.fin)return;C.c=[];C.ko=-1;C.note='';dessinerCompo()},
+ cOk:()=>{const C=compo;if(C&&!C.fin&&C.c.length)C.ok()},
  suite:v=>{nouvel(v);rendre()},
  copier:()=>{const s=JSON.stringify({...D,ses:null}),t=$('#sv');t.value=s;const ok=()=>{$('#msv').textContent='Sauvegarde copiée.'},non=()=>{t.focus();t.select();$('#msv').textContent='Copie automatique refusée : le texte est sélectionné, copiez-le.'};try{navigator.clipboard.writeText(s).then(ok,non)}catch(e){non()}},
  restaurer:()=>{try{const d=lire($('#sv').value.trim());d.ses=null;D=d;sauver();msgSauv='Progrès restaurés.';rendre()}catch(e){$('#msv').textContent='Ce texte n’est pas une sauvegarde Coastline.'}},
