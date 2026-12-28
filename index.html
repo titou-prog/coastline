@@ -1637,6 +1637,10 @@ body.plein{
   top: 1.5rem;
 }
 
+.mt-4 {
+  margin-top: 1rem;
+}
+
 .block {
   display: block;
 }
@@ -2766,6 +2770,22 @@ body:has(.tec) .note.ko{
   #nav a{
     font-size:11.5px
   }
+}
+
+.num input#sync{
+  max-width:320px
+}
+
+.codesyn {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  -webkit-user-select: all;
+     -moz-user-select: all;
+          user-select: all;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
 }
 
 </style>
@@ -7205,7 +7225,7 @@ BANQUE.push(
 );
 
 /* ===== Journal des erreurs, joint aux signalements ===== */
-const VERSION='2026.12.27-8d996',SUPA='https://fiqphwlhjqjgvrlkooqy.supabase.co/rest/v1/signalements',CLEPUB='sb_publishable_G3iVOidAwgJMWqkfbkP8xQ_NGuu_Hh3';
+const VERSION='2026.12.28-e0db6',SUPA='https://fiqphwlhjqjgvrlkooqy.supabase.co/rest/v1/signalements',CLEPUB='sb_publishable_G3iVOidAwgJMWqkfbkP8xQ_NGuu_Hh3';
 let JOURNAL=[];try{JOURNAL=JSON.parse(localStorage.getItem('coastline.err')||'[]');if(!Array.isArray(JOURNAL))JOURNAL=[]}catch(e){JOURNAL=[]}
 const consigner=t=>{JOURNAL=[...JOURNAL,{d:new Date().toISOString().slice(0,16),v:VERSION,e:location.hash,t:String(t).slice(0,300)}].slice(-5);try{localStorage.setItem('coastline.err',JSON.stringify(JOURNAL))}catch(e){}};
 addEventListener('error',e=>consigner((e.message||'erreur')+' @'+(e.lineno||0)+':'+(e.colno||0)));addEventListener('unhandledrejection',e=>consigner('promesse : '+(e.reason&&e.reason.message||e.reason)));
@@ -7231,7 +7251,7 @@ let D=vide();
 const lire=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||d.v!==1||typeof d.q!=='object')throw 0;const z=vide();return {...z,...d,opt:{...z.opt,...(d.opt||{})},ex:Array.isArray(d.ex)?d.ex:[]}};
 try{const t=localStorage.getItem(CLE);if(t)D=lire(t)}catch(e){}
 if(D.ses&&!(Array.isArray(D.ses.ids)&&D.ses.ids.length&&D.ses.ids.every(i=>QI[i])&&D.ses.i<D.ses.ids.length))D.ses=null;
-const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}};
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}},sauver=()=>{garder();synPrevoir()};
 const JOUR=864e5,DELAIS=[0,1,3,7,16,35];
 function noter(bac,id,ok){const r=bac[id]||{n:0,k:0,b:0};r.n++;if(ok)r.k++;r.b=ok?Math.min(5,r.b+1):0;r.l=ok?1:0;r.d=Date.now()+(ok?DELAIS[r.b]*JOUR:0);bac[id]=r}
 const erreurs=()=>Q.filter(q=>D.q[q.id]&&!D.q[q.id].l);
@@ -7432,7 +7452,7 @@ return `<section class="qcm"><div class="qh"><span>${A[1]}</span><b>Série : ${a
 ${x.ord?`<div id="compo"></div>`:x.num!==undefined?`<form id="fn" class="num"><label for="rep">Réponse en ${x.u}</label><div><input id="rep" inputmode="decimal" autocomplete="off"><button class="btn p">Vérifier</button></div></form>`:`<div class="ops">${x.ops.map((o,i)=>`<button class="op" data-a="rep" data-v="${i}"><b>${'ABCD'[i]}</b><span>${typo(o)}</span></button>`).join('')}</div>`}
 <div id="retour" aria-live="polite"></div></div></div></section>`};
 VUES['atelier-'].apres=()=>{if(at&&at.x.ord)dessinerCompo()};
-function finAtelier(ok,txt=''){const x=at.x;at.fait=true;at.n++;if(ok){at.s++;at.k++}else at.s=0;const r=D.at[at.a]||{r:0,n:0,k:0};r.n++;if(ok)r.k++;r.r=Math.max(r.r,at.s);D.at[at.a]=r;sauver();$('.qh b').textContent='Série : '+at.s;if(x.f2)$('#af').innerHTML=x.f2+(x.son?bouton('corne',x.son,'Réécouter','s'):'');
+function finAtelier(ok,txt=''){const x=at.x;at.fait=true;at.n++;if(ok){at.s++;at.k++}else at.s=0;const r=D.at[at.a]||{r:0,n:0,k:0};r.n++;if(ok)r.k++;r.r=Math.max(r.r,at.s);r.t=Date.now();D.at[at.a]=r;sauver();$('.qh b').textContent='Série : '+at.s;if(x.f2)$('#af').innerHTML=x.f2+(x.son?bouton('corne',x.son,'Réécouter','s'):'');
  $('#retour').innerHTML=`<div class="exp ${ok?'ok':'ko'}"><b>${ok?'Juste':'Faux'}</b><p>${txt}${typo(x.e)}</p></div><div class="rang">${bouton('suite',at.a,'Suivant','p')}</div>`;$('#retour .btn').scrollIntoView({block:'nearest'})}
 
 /* ===== Progrès ===== */
@@ -7442,7 +7462,7 @@ return `<section class="tete"><div class="cont"><h1>Progrès</h1><p class="chapo
 <section class="cont"><h2>Date de l’examen</h2><div class="num"><label for="dex">Date prévue</label><div><input type="date" id="dex" value="${esc(D.date)}"></div></div>${D.date>='2027-04-01'?'<p class="note">Après le 1er avril 2027, entraînez-vous aussi avec la formule 2027.</p>':''}
 <h2>Par thème, du plus fragile au plus solide</h2><div class="liste">${THEMES.map(t=>[t,stat(t.id)]).sort((a,b)=>a[1].pct-b[1].pct).map(([t,s])=>`<div class="ligne"><div><h3>${t.n}</h3>${barre(s.pct)}<span class="note">${s.ok} réussies, ${s.vues-s.ok} à revoir, ${s.tot-s.vues} jamais vues</span></div>${bouton('theme',t.id,'S’exercer','s')}</div>`).join('')}</div>
 <h2>Examens blancs</h2>${ex.length?`<div class="liste">${ex.map(x=>`<div class="ligne"><div><h3>${esc(x.s)}</h3><span class="note">${new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span></div><b class="${x.n>=35?'bon':'mal'}">${x.n} / 40 ${x.n>=35?'reçu':'recalé'}</b></div>`).join('')}</div>`:`<p>Aucun examen passé. <a href="#examen">Essayer la série 1</a></p>`}
-${blocInstall()}<h2>Changer d’appareil</h2><p>Vos progrès restent dans ce navigateur. Copiez la sauvegarde ici, collez-la sur l’autre appareil.</p><div class="num"><label for="sv">Sauvegarde</label><textarea id="sv" rows="3" spellcheck="false"></textarea></div><div class="rang">${bouton('copier','','Copier ma sauvegarde')}${bouton('restaurer','','Restaurer le texte collé')}${bouton('effacer','','Tout effacer','danger')}</div><p class="note" id="msv" aria-live="polite">${msgSauv}</p><div id="conf"></div>
+${blocInstall()}${blocSynchro()}<h2>Sauvegarde manuelle</h2><p>Copiez vos progrès pour les garder ailleurs, ou collez une ancienne sauvegarde : elle remplacera les progrès actuels${SYN?', aussi sur vos appareils synchronisés':''}.</p><div class="num"><label for="sv">Sauvegarde</label><textarea id="sv" rows="3" spellcheck="false"></textarea></div><div class="rang">${bouton('copier','','Copier ma sauvegarde')}${bouton('restaurer','','Restaurer le texte collé')}${bouton('effacer','','Tout effacer','danger')}</div><p class="note" id="msv" aria-live="polite">${msgSauv}</p><div id="conf"></div>
 <h2>Sources et limites</h2><p>Contenu vérifié le 25 décembre 2026. Les questions sont originales, écrites d’après le programme de l’épreuve : ce ne sont pas les questions officielles, qui ne sont pas publiées. En cas de doute, le texte officiel et votre bateau-école font foi.</p>
 <ul class="src"><li><a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000428843/">Arrêté du 28 septembre 2007</a> : programme, 40 questions, 5 erreurs admises</li><li><a href="https://www.mer.gouv.fr/permis-plaisance-la-modernisation-des-epreuves-theoriques-presentee-au-paris-nautic-show">Ministère de la Mer</a> : évolution de l’épreuve au 1er avril 2027</li><li><a href="https://www.mer.gouv.fr/le-materiel-darmement-et-de-securite-et-les-limites-dutilisation">Division 240</a> : matériel de sécurité</li><li><a href="https://www.mer.gouv.fr/peche-de-loisir-en-mer">Pêche de loisir en mer</a> : règles 2026</li><li>RIPAM (règles de barre, feux, signaux) et système de balisage AISM</li></ul></section>`};
 VUES.progres.apres=()=>{msgSauv=''};
@@ -8097,7 +8117,7 @@ function emettreVhf(){const Z=simu,P=Z.g.S.panneau,p=Z.p;if(!p||p.fin)return;con
 function sonMoteur(Z){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const g=AC.createGain(),f=AC.createBiquadFilter(),a=AC.createOscillator(),b=AC.createOscillator();a.type='sawtooth';b.type='square';f.type='lowpass';f.frequency.value=240;g.gain.value=0;a.connect(f);b.connect(f);f.connect(g);g.connect(AC.destination);a.start();b.start();
  Z.moteurV=(v,on)=>{const t=AC.currentTime,r=34+Math.abs(v)*3.2;a.frequency.setTargetAtTime(r,t,.2);b.frequency.setTargetAtTime(r*.503,t,.2);f.frequency.setTargetAtTime(180+Math.abs(v)*22,t,.2);g.gain.setTargetAtTime(on?.05+Math.abs(v)*.0025:0,t,.15)};Z.moteur=()=>{try{a.stop();b.stop();g.disconnect()}catch(e){}}}catch(e){}}
 function noteSimu(S){const n=S.rep.length,k=S.rep.filter(r=>r.ok).length;if(S.fin!=='ok')return 0;return !S.fautes.length&&k/Math.max(1,n)>=.9?3:S.pts>=95?2:1}
-function finSimu(Z){if(Z.fini)return;const S=Z.g.S,e=noteSimu(S),a=D.si[Z.id];simBilan={id:Z.id,n:S.M.n,e,p:S.pts,fautes:S.fautes,rep:S.rep,fin:S.fin};if(S.M.fin!=='libre')D.si[Z.id]={e:Math.max(e,a?a.e:0),p:Math.max(S.pts,a?a.p:0),n:(a?a.n:0)+1};sauver();location.hash='simu-bilan'}
+function finSimu(Z){if(Z.fini)return;const S=Z.g.S,e=noteSimu(S),a=D.si[Z.id];simBilan={id:Z.id,n:S.M.n,e,p:S.pts,fautes:S.fautes,rep:S.rep,fin:S.fin};if(S.M.fin!=='libre')D.si[Z.id]={e:Math.max(e,a?a.e:0),p:Math.max(S.pts,a?a.p:0),n:(a?a.n:0)+1,t:Date.now()};sauver();location.hash='simu-bilan'}
 VUES['simu-bilan']=()=>{const B=simBilan,F=B.rep.filter(r=>!r.ok),k=B.rep.length-F.length,i=SIM.MISSIONS.findIndex(m=>m.id===B.id),s=SIM.MISSIONS[i+1],g={};B.fautes.forEach(f=>{const c=f.n;(g[c]=g[c]||{...f,q:0,s:0}).q++;g[c].s+=f.p});const th=[...new Set([...B.fautes.map(f=>f.t),...F.map(f=>f.t)])];
 return `<section class="tete"><div class="cont"><h1>${B.e===3?'Navigation parfaite':B.e?'Mission accomplie':'Mission à refaire'}</h1><p class="note-g">${B.p}<small> points</small></p><p>${etoiles(B.e)}</p><p class="chapo">${B.n} : ${pl(k,'bonne réponse').replace('bonne réponses','bonnes réponses')} sur ${B.rep.length}, ${B.fautes.length?pl(B.fautes.length,'faute')+' de navigation':'aucune faute de navigation'}.</p><div class="rang">${bouton('simRefaire',B.id,B.e===3?'Refaire':'Recommencer',B.e===3?'':'p')}${s?aller('simu-'+s.id,'Suivant : '+s.n,B.e===3?'p':''):''}${aller('simu','Toutes les missions')}</div></div></section>
 <section class="cont">${B.fautes.length?`<h2>Vos fautes de navigation</h2><div class="liste">${Object.values(g).map(f=>`<div class="ligne"><div><h3>${typo(f.n)}${f.q>1?` (${f.q} fois)`:''}</h3><p>${typo(f.r)}</p></div><b class="mal">−${f.s}</b></div>`).join('')}</div>`:''}
@@ -8169,7 +8189,7 @@ const ACT={
  valider:()=>valider(),
  quitter:()=>confirmer(D.ses.exam?'Quitter l’examen ? Vous pourrez le reprendre à cette question ou l’abandonner.':'Quitter la série ? Vous pourrez la reprendre plus tard.','sortir','Quitter'),
  sortir:()=>{sauver();location.hash='accueil'},annuler:()=>{$('#conf').innerHTML=''},
- f27:v=>{f27=v==='1';rendre()},tps:v=>{D.opt.tps=+v;sauver();rendre()},voix:()=>{D.opt.voix=!D.opt.voix;sauver();rendre()},
+ f27:v=>{f27=v==='1';rendre()},tps:v=>{D.opt.tps=+v;D.mo=Date.now();sauver();rendre()},voix:()=>{D.opt.voix=!D.opt.voix;D.mo=Date.now();sauver();rendre()},
  memo:v=>lancerMemo(v),retourner:()=>{mem.dos=true;rendre()},su:v=>{noter(D.m,mem.L[mem.i].id,v==='1');if(v==='1')mem.ok++;sauver();mem.i++;mem.dos=false;rendre()},
  plier:(v,b)=>{const p=b.parentNode.classList.toggle('plie');b.setAttribute('aria-expanded',!p);fils()},
  voir:(v,b)=>{b.classList.remove('cache');b.setAttribute('aria-label',b.textContent)},trous:()=>{trous=!trous;rendre()},
@@ -8181,16 +8201,92 @@ const ACT={
  cOk:()=>{const C=compo;if(C&&!C.fin&&C.c.length)C.ok()},
  suite:v=>{nouvel(v);rendre()},
  copier:()=>{const s=JSON.stringify({...D,ses:null}),t=$('#sv');t.value=s;const ok=()=>{$('#msv').textContent='Sauvegarde copiée.'},non=()=>{t.focus();t.select();$('#msv').textContent='Copie automatique refusée : le texte est sélectionné, copiez-le.'};try{navigator.clipboard.writeText(s).then(ok,non)}catch(e){non()}},
- restaurer:()=>{try{const d=lire($('#sv').value.trim());d.ses=null;D=d;sauver();msgSauv='Progrès restaurés.';rendre()}catch(e){$('#msv').textContent='Ce texte n’est pas une sauvegarde Coastline.'}},
- effacer:()=>confirmer('Effacer tous vos progrès sur cet appareil ? Cette action est définitive.','effacerOui','Tout effacer'),
- effacerOui:()=>{const o=D.opt;D=vide();D.opt=o;sauver();bilan=null;msgSauv='Progrès effacés.';rendre()}
+ restaurer:()=>{try{const d=lire($('#sv').value.trim());d.ses=null;d.raz=d.md=d.mo=Date.now();D=d;sauver();msgSauv='Progrès restaurés.';rendre()}catch(e){$('#msv').textContent='Ce texte n’est pas une sauvegarde Coastline.'}},
+ effacer:()=>confirmer((SYN?'Effacer tous vos progrès, sur tous vos appareils synchronisés ?':'Effacer tous vos progrès sur cet appareil ?')+' Cette action est définitive.','effacerOui','Tout effacer'),
+ effacerOui:()=>{const o=D.opt,mo=D.mo||0;D=vide();D.opt=o;D.mo=mo;D.raz=D.md=Date.now();sauver();bilan=null;msgSauv='Progrès effacés.';rendre()}
 };
 Object.assign(ACT,ACTSIM);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fn'&&!at.fait){const v=parseFloat($('#rep').value.trim().replace(',','.'));if(isNaN(v)){$('#retour').innerHTML='<p class="note">Entrez un nombre.</p>';return}const x=at.x;$('#rep').disabled=true;$('#fn button').disabled=true;finAtelier(Math.abs(v-x.num)<=Math.max(.051,x.num*x.tol),`Réponse : ${nb(x.num,2)} ${x.u}. `)}});
-document.addEventListener('change',e=>{if(e.target.id==='dex'){D.date=e.target.value;f27=null;sauver();rendre()}});
+document.addEventListener('change',e=>{if(e.target.id==='dex'){D.date=e.target.value;D.md=Date.now();f27=null;sauver();rendre()}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return ACT.marque(g.dataset.v)}
  if(simu)return;if(vue!=='session'||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234'.indexOf(e.key),j='abcd'.indexOf(e.key.toLowerCase()),k=e.key.length===1?Math.max(i,j):-1,o=$$('.op');if(k>=0&&o[k]&&!o[k].disabled)o[k].click();else if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();valider()}});
+/* ===== Synchronisation entre appareils =====
+   Un code secret de 20 caractères relie les appareils. Il ne part jamais en ligne : l'appli en tire un identifiant
+   et une clé, chiffre la progression, puis l'envoie. Chaque élément est daté : le plus récent l'emporte. */
+const CLESYN='coastline.sync',RPC=SUPA.replace(/signalements$/,'rpc/'),SYNABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const SYNOK=/^https?:$/.test(location.protocol)&&!!(window.crypto&&crypto.subtle);
+let SYN=null,synEtat='',synCours=false,synEncore=false,synMin=0,synRate=0;
+try{const s=JSON.parse(localStorage.getItem(CLESYN)||'null');if(s&&/^[0-9A-Z]{20}$/.test(s.c))SYN=s}catch(e){}
+const synGarder=()=>{try{SYN?localStorage.setItem(CLESYN,JSON.stringify(SYN)):localStorage.removeItem(CLESYN)}catch(e){}};
+const codeLu=t=>String(t).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0');
+const codeJoli=c=>c.match(/.{5}/g).join('-');
+
+/* --- Fusion : même résultat quel que soit l'ordre des appareils --- */
+const trie=x=>Array.isArray(x)?x.map(trie):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,trie(x[k])])):x;
+const texte=x=>JSON.stringify(trie(x));
+const partage=d=>({v:1,q:d.q||{},m:d.m||{},ex:d.ex||[],at:d.at||{},si:d.si||{},date:d.date||'',opt:d.opt,md:d.md||0,mo:d.mo||0,raz:d.raz||0});
+const quand=r=>r.d-(r.l?DELAIS[r.b]*JOUR:0);
+const recent=(a,b,t)=>t(a)!==t(b)?(t(a)>t(b)?a:b):texte(a)>texte(b)?a:b;
+function fusionner(A,B){A=partage(A);B=partage(B);if(A.raz<B.raz)[A,B]=[B,A];
+ /* après « Tout effacer » ou « Restaurer », l'autre côté ne garde que ce qui a été fait depuis */
+ const neuf=A.raz>B.raz?t=>t>A.raz:()=>true;
+ const table=(a,b,date,f)=>{const o={...a};for(const k in b)if(neuf(date(b[k])))o[k]=o[k]?f(o[k],b[k]):b[k];return o};
+ const maxi=(a,b)=>{const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=Math.max(a[k]||0,b[k]||0);return o};
+ const rep=(a,b)=>({...recent(a,b,quand),n:Math.max(a.n,b.n),k:Math.max(a.k,b.k)});
+ const ex=new Map();[...A.ex,...B.ex.filter(e=>neuf(e.d))].forEach(e=>ex.set(texte(e),e));
+ const D1=recent({t:A.md,x:A.date},{t:B.md,x:B.date},x=>x.t),O1=recent({t:A.mo,x:A.opt},{t:B.mo,x:B.opt},x=>x.t);
+ return{v:1,q:table(A.q,B.q,quand,rep),m:table(A.m,B.m,quand,rep),ex:[...ex.values()].sort((x,y)=>x.d-y.d||(texte(x)<texte(y)?-1:1)).slice(-60),at:table(A.at,B.at,r=>r.t||0,maxi),si:table(A.si,B.si,r=>r.t||0,maxi),date:D1.x,md:D1.t,opt:O1.x,mo:O1.t,raz:A.raz}}
+
+/* --- Chiffrement et échanges --- */
+const synCles=async c=>{const h=t=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(t+c));
+ return{id:[...new Uint8Array(await h('coastline-id:'))].map(x=>x.toString(16).padStart(2,'0')).join(''),cle:await crypto.subtle.importKey('raw',await h('coastline-cle:'),'AES-GCM',false,['encrypt','decrypt'])}};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const chiffrer=async(k,t)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(t))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
+const dechiffrer=async(k,t)=>{const u=Uint8Array.from(atob(t),x=>x.charCodeAt(0));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12)))};
+async function appel(f,p){const stop=new AbortController(),mn=setTimeout(()=>stop.abort(),15000);
+ try{const r=await fetch(RPC+f,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',apikey:CLEPUB},body:JSON.stringify({...p,p_appli:'coastline'})});if(!r.ok)throw Error('service');return await r.json()}finally{clearTimeout(mn)}}
+const synMot=t=>{synEtat=t;const m=$('#synm');if(m)m.textContent=t};
+const synHeure=()=>{const d=new Date(SYN.t),n=new Date();return(d.toDateString()===n.toDateString()?'aujourd’hui':'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+/* Ne redessine que les écrans de consultation, jamais une série, une saisie ou une confirmation en cours */
+const synAfficher=()=>{const a=document.activeElement,s=$('#sv'),c=$('#conf');if(!['accueil','progres','examen','entrainement','simu'].includes(vue)||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))||(s&&s.value)||(c&&c.innerHTML))return;const y=scrollY;rendre();scrollTo(0,y)};
+async function synchroniser(){if(!SYN||!SYNOK)return;if(synCours){synEncore=true;return}
+ synCours=true;synEncore=false;clearTimeout(synMin);const moi=SYN;synMot('Synchronisation…');let change=false;
+ try{const{id,cle}=await synCles(moi.c);let fini=false;
+  for(let i=0;i<5&&!fini;i++){const r=await appel('synchro_lire',{p_id:id});if(SYN!==moi)return;
+   if(!r.ok){SYN=null;synGarder();synEtat='La copie en ligne a été supprimée : la synchronisation est arrêtée. Vos progrès restent sur cet appareil.';synAfficher();return}
+   const L=lire(await dechiffrer(cle,r.donnees));if(SYN!==moi)return;
+   if(!moi.t)D.raz=L.raz||0; /* premier lien : les progrès des deux côtés s'ajoutent */
+   const F=fusionner(D,L),t=texte(F);if(t!==texte(partage(D))){Object.assign(D,F);change=true;garder()}
+   if(t===texte(partage(L)))fini=true;else{const w=await appel('synchro_ecrire',{p_id:id,p_rev:r.rev,p_donnees:await chiffrer(cle,t)});if(SYN!==moi)return;if(w.ok)fini=true;else if(w.motif!=='conflit')throw Error('service')}}
+  if(!fini)throw Error('conflit');
+  SYN.t=Date.now();synGarder();synRate=0;synMot('Synchronisé '+synHeure()+'.');if(change)synAfficher()
+ }catch(e){if(SYN===moi){synMot((navigator.onLine===false?'Hors connexion.':'Synchronisation impossible pour le moment.')+' Vos progrès sont gardés ici et partiront plus tard.');if(synRate<5)synPrevoir(3e4*2**synRate++)}}
+ finally{synCours=false;if(synEncore&&SYN)synPrevoir(1500)}}
+function synPrevoir(d=3000){if(!SYN)return;clearTimeout(synMin);synMin=setTimeout(synchroniser,d)}
+async function synCreer(){if(synCours)return;synCours=true;synMot('Création du code…');
+ try{D.raz=0;garder();const c=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>SYNABC[x&31]).join(''),{id,cle}=await synCles(c),w=await appel('synchro_ecrire',{p_id:id,p_rev:0,p_donnees:await chiffrer(cle,texte(partage(D)))});
+  if(!w.ok){synMot('Trop de codes ont été créés aujourd’hui. Réessayez demain.');return}
+  SYN={c,t:Date.now()};synGarder();synEtat='Code créé. Saisissez-le sur vos autres appareils.';if(vue==='progres')rendre()
+ }catch(e){synMot('Pas de connexion au service. Vérifiez internet, puis réessayez.')}finally{synCours=false}}
+async function synRelier(){const c=codeLu($('#sync').value);if(synCours)return;if(c.length!==20){synMot('Le code compte 20 lettres et chiffres.');return}
+ synCours=true;synMot('Recherche du code…');let ok=false;
+ try{const r=await appel('synchro_lire',{p_id:(await synCles(c)).id});if(r.ok){SYN={c,t:0};synGarder();ok=true}else synMot('Code inconnu. Vérifiez chaque caractère.')}
+ catch(e){synMot('Pas de connexion au service. Vérifiez internet, puis réessayez.')}
+ synCours=false;if(ok){await synchroniser();if(document.activeElement)document.activeElement.blur();if(vue==='progres')rendre()}}
+async function synSupprimer(){const moi=SYN;if(!moi)return;synMot('Suppression…');try{await appel('synchro_effacer',{p_id:(await synCles(moi.c)).id});SYN=null;synGarder();synEtat='Copie en ligne supprimée. Vos progrès restent sur cet appareil.';if(vue==='progres')rendre()}catch(e){synMot('Suppression impossible pour le moment. Vérifiez internet, puis réessayez.');$('#synconf').innerHTML=''}}
+const synConf=(t,a,oui)=>{$('#synconf').innerHTML=`<div class="exp ko"><p>${t}</p><div class="rang">${bouton(a,'',oui,'danger')}${bouton('synNon','','Annuler')}</div></div>`;$('#synconf').scrollIntoView({block:'nearest'})};
+const blocSynchro=()=>{if(!SYNOK||!HEBERGE)return'';const m=`<p class="note" id="synm" role="status">${esc(synEtat||(SYN&&SYN.t?'Synchronisé '+synHeure()+'.':''))}</p><div id="synconf"></div>`;
+ return`<h2 id="synchro">Synchroniser mes appareils</h2>`+(SYN?`<p>Vos progrès se mettent à jour tout seuls sur les appareils reliés par ce code. Gardez-le pour vous&nbsp;: il donne accès à vos progrès.</p><p class="codesyn" id="codesyn">${codeJoli(SYN.c)}</p><div class="rang">${bouton('synCopier','','Copier le code')}${bouton('synMaintenant','','Synchroniser maintenant')}${bouton('synStop','','Arrêter sur cet appareil')}${bouton('synEff','','Supprimer la copie en ligne','danger')}</div>${m}`
+ :`<p>Retrouvez les mêmes progrès sur téléphone, tablette et ordinateur, sans compte à créer. Sur le premier appareil, créez un code. Sur les autres, saisissez-le.</p><div class="rang">${bouton('synCreer','','Créer un code','p')}</div><div class="num mt-4"><label for="sync">J’ai déjà un code</label><div><input id="sync" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">${bouton('synRelier','','Relier')}</div></div>${m}<p class="note">La progression est chiffrée avant l’envoi. Une série en cours reste sur l’appareil où elle a commencé.</p>`)};
+Object.assign(ACT,{synCreer:()=>synCreer(),synRelier:()=>synRelier(),synMaintenant:()=>synchroniser(),synNon:()=>{$('#synconf').innerHTML=''},
+ synCopier:()=>{const non=()=>synMot('Copie refusée par le navigateur : notez le code à la main.');try{navigator.clipboard.writeText(codeJoli(SYN.c)).then(()=>synMot('Code copié.'),non)}catch(e){non()}},
+ synStop:()=>synConf('Arrêter la synchronisation ici ? Vos progrès restent sur cet appareil. Notez le code si vous voulez le relier de nouveau.','synStopOui','Arrêter'),
+ synStopOui:()=>{SYN=null;synGarder();clearTimeout(synMin);synEtat='Synchronisation arrêtée sur cet appareil.';rendre()},
+ synEff:()=>synConf('Supprimer la copie en ligne ? La synchronisation s’arrêtera sur tous les appareils, et chacun gardera ses progrès actuels.','synEffOui','Supprimer'),synEffOui:()=>synSupprimer()});
+synPrevoir(800);addEventListener('online',()=>{synRate=0;synPrevoir(500)});
+document.addEventListener('visibilitychange',()=>{synRate=0;if(document.hidden)synchroniser();else synPrevoir(300)});
+
 $('#nav').innerHTML=NAV.map(([h,t])=>`<a href="#${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[h]}"/></svg>${t}</a>`).join('');
 addEventListener('hashchange',rendre);rendre();
 

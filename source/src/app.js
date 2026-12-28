@@ -25,7 +25,7 @@ let D=vide();
 const lire=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||d.v!==1||typeof d.q!=='object')throw 0;const z=vide();return {...z,...d,opt:{...z.opt,...(d.opt||{})},ex:Array.isArray(d.ex)?d.ex:[]}};
 try{const t=localStorage.getItem(CLE);if(t)D=lire(t)}catch(e){}
 if(D.ses&&!(Array.isArray(D.ses.ids)&&D.ses.ids.length&&D.ses.ids.every(i=>QI[i])&&D.ses.i<D.ses.ids.length))D.ses=null;
-const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}};
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}},sauver=()=>{garder();synPrevoir()};
 const JOUR=864e5,DELAIS=[0,1,3,7,16,35];
 function noter(bac,id,ok){const r=bac[id]||{n:0,k:0,b:0};r.n++;if(ok)r.k++;r.b=ok?Math.min(5,r.b+1):0;r.l=ok?1:0;r.d=Date.now()+(ok?DELAIS[r.b]*JOUR:0);bac[id]=r}
 const erreurs=()=>Q.filter(q=>D.q[q.id]&&!D.q[q.id].l);
@@ -226,7 +226,7 @@ return `<section class="qcm"><div class="qh"><span>${A[1]}</span><b>Série : ${a
 ${x.ord?`<div id="compo"></div>`:x.num!==undefined?`<form id="fn" class="num"><label for="rep">Réponse en ${x.u}</label><div><input id="rep" inputmode="decimal" autocomplete="off"><button class="btn p">Vérifier</button></div></form>`:`<div class="ops">${x.ops.map((o,i)=>`<button class="op" data-a="rep" data-v="${i}"><b>${'ABCD'[i]}</b><span>${typo(o)}</span></button>`).join('')}</div>`}
 <div id="retour" aria-live="polite"></div></div></div></section>`};
 VUES['atelier-'].apres=()=>{if(at&&at.x.ord)dessinerCompo()};
-function finAtelier(ok,txt=''){const x=at.x;at.fait=true;at.n++;if(ok){at.s++;at.k++}else at.s=0;const r=D.at[at.a]||{r:0,n:0,k:0};r.n++;if(ok)r.k++;r.r=Math.max(r.r,at.s);D.at[at.a]=r;sauver();$('.qh b').textContent='Série : '+at.s;if(x.f2)$('#af').innerHTML=x.f2+(x.son?bouton('corne',x.son,'Réécouter','s'):'');
+function finAtelier(ok,txt=''){const x=at.x;at.fait=true;at.n++;if(ok){at.s++;at.k++}else at.s=0;const r=D.at[at.a]||{r:0,n:0,k:0};r.n++;if(ok)r.k++;r.r=Math.max(r.r,at.s);r.t=Date.now();D.at[at.a]=r;sauver();$('.qh b').textContent='Série : '+at.s;if(x.f2)$('#af').innerHTML=x.f2+(x.son?bouton('corne',x.son,'Réécouter','s'):'');
  $('#retour').innerHTML=`<div class="exp ${ok?'ok':'ko'}"><b>${ok?'Juste':'Faux'}</b><p>${txt}${typo(x.e)}</p></div><div class="rang">${bouton('suite',at.a,'Suivant','p')}</div>`;$('#retour .btn').scrollIntoView({block:'nearest'})}
 
 /* ===== Progrès ===== */
@@ -236,7 +236,7 @@ return `<section class="tete"><div class="cont"><h1>Progrès</h1><p class="chapo
 <section class="cont"><h2>Date de l’examen</h2><div class="num"><label for="dex">Date prévue</label><div><input type="date" id="dex" value="${esc(D.date)}"></div></div>${D.date>='2027-04-01'?'<p class="note">Après le 1er avril 2027, entraînez-vous aussi avec la formule 2027.</p>':''}
 <h2>Par thème, du plus fragile au plus solide</h2><div class="liste">${THEMES.map(t=>[t,stat(t.id)]).sort((a,b)=>a[1].pct-b[1].pct).map(([t,s])=>`<div class="ligne"><div><h3>${t.n}</h3>${barre(s.pct)}<span class="note">${s.ok} réussies, ${s.vues-s.ok} à revoir, ${s.tot-s.vues} jamais vues</span></div>${bouton('theme',t.id,'S’exercer','s')}</div>`).join('')}</div>
 <h2>Examens blancs</h2>${ex.length?`<div class="liste">${ex.map(x=>`<div class="ligne"><div><h3>${esc(x.s)}</h3><span class="note">${new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span></div><b class="${x.n>=35?'bon':'mal'}">${x.n} / 40 ${x.n>=35?'reçu':'recalé'}</b></div>`).join('')}</div>`:`<p>Aucun examen passé. <a href="#examen">Essayer la série 1</a></p>`}
-${blocInstall()}<h2>Changer d’appareil</h2><p>Vos progrès restent dans ce navigateur. Copiez la sauvegarde ici, collez-la sur l’autre appareil.</p><div class="num"><label for="sv">Sauvegarde</label><textarea id="sv" rows="3" spellcheck="false"></textarea></div><div class="rang">${bouton('copier','','Copier ma sauvegarde')}${bouton('restaurer','','Restaurer le texte collé')}${bouton('effacer','','Tout effacer','danger')}</div><p class="note" id="msv" aria-live="polite">${msgSauv}</p><div id="conf"></div>
+${blocInstall()}${blocSynchro()}<h2>Sauvegarde manuelle</h2><p>Copiez vos progrès pour les garder ailleurs, ou collez une ancienne sauvegarde : elle remplacera les progrès actuels${SYN?', aussi sur vos appareils synchronisés':''}.</p><div class="num"><label for="sv">Sauvegarde</label><textarea id="sv" rows="3" spellcheck="false"></textarea></div><div class="rang">${bouton('copier','','Copier ma sauvegarde')}${bouton('restaurer','','Restaurer le texte collé')}${bouton('effacer','','Tout effacer','danger')}</div><p class="note" id="msv" aria-live="polite">${msgSauv}</p><div id="conf"></div>
 <h2>Sources et limites</h2><p>Contenu vérifié le 25 décembre 2026. Les questions sont originales, écrites d’après le programme de l’épreuve : ce ne sont pas les questions officielles, qui ne sont pas publiées. En cas de doute, le texte officiel et votre bateau-école font foi.</p>
 <ul class="src"><li><a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000428843/">Arrêté du 28 septembre 2007</a> : programme, 40 questions, 5 erreurs admises</li><li><a href="https://www.mer.gouv.fr/permis-plaisance-la-modernisation-des-epreuves-theoriques-presentee-au-paris-nautic-show">Ministère de la Mer</a> : évolution de l’épreuve au 1er avril 2027</li><li><a href="https://www.mer.gouv.fr/le-materiel-darmement-et-de-securite-et-les-limites-dutilisation">Division 240</a> : matériel de sécurité</li><li><a href="https://www.mer.gouv.fr/peche-de-loisir-en-mer">Pêche de loisir en mer</a> : règles 2026</li><li>RIPAM (règles de barre, feux, signaux) et système de balisage AISM</li></ul></section>`};
 VUES.progres.apres=()=>{msgSauv=''};
@@ -307,7 +307,7 @@ const ACT={
  valider:()=>valider(),
  quitter:()=>confirmer(D.ses.exam?'Quitter l’examen ? Vous pourrez le reprendre à cette question ou l’abandonner.':'Quitter la série ? Vous pourrez la reprendre plus tard.','sortir','Quitter'),
  sortir:()=>{sauver();location.hash='accueil'},annuler:()=>{$('#conf').innerHTML=''},
- f27:v=>{f27=v==='1';rendre()},tps:v=>{D.opt.tps=+v;sauver();rendre()},voix:()=>{D.opt.voix=!D.opt.voix;sauver();rendre()},
+ f27:v=>{f27=v==='1';rendre()},tps:v=>{D.opt.tps=+v;D.mo=Date.now();sauver();rendre()},voix:()=>{D.opt.voix=!D.opt.voix;D.mo=Date.now();sauver();rendre()},
  memo:v=>lancerMemo(v),retourner:()=>{mem.dos=true;rendre()},su:v=>{noter(D.m,mem.L[mem.i].id,v==='1');if(v==='1')mem.ok++;sauver();mem.i++;mem.dos=false;rendre()},
  plier:(v,b)=>{const p=b.parentNode.classList.toggle('plie');b.setAttribute('aria-expanded',!p);fils()},
  voir:(v,b)=>{b.classList.remove('cache');b.setAttribute('aria-label',b.textContent)},trous:()=>{trous=!trous;rendre()},
@@ -319,15 +319,16 @@ const ACT={
  cOk:()=>{const C=compo;if(C&&!C.fin&&C.c.length)C.ok()},
  suite:v=>{nouvel(v);rendre()},
  copier:()=>{const s=JSON.stringify({...D,ses:null}),t=$('#sv');t.value=s;const ok=()=>{$('#msv').textContent='Sauvegarde copiée.'},non=()=>{t.focus();t.select();$('#msv').textContent='Copie automatique refusée : le texte est sélectionné, copiez-le.'};try{navigator.clipboard.writeText(s).then(ok,non)}catch(e){non()}},
- restaurer:()=>{try{const d=lire($('#sv').value.trim());d.ses=null;D=d;sauver();msgSauv='Progrès restaurés.';rendre()}catch(e){$('#msv').textContent='Ce texte n’est pas une sauvegarde Coastline.'}},
- effacer:()=>confirmer('Effacer tous vos progrès sur cet appareil ? Cette action est définitive.','effacerOui','Tout effacer'),
- effacerOui:()=>{const o=D.opt;D=vide();D.opt=o;sauver();bilan=null;msgSauv='Progrès effacés.';rendre()}
+ restaurer:()=>{try{const d=lire($('#sv').value.trim());d.ses=null;d.raz=d.md=d.mo=Date.now();D=d;sauver();msgSauv='Progrès restaurés.';rendre()}catch(e){$('#msv').textContent='Ce texte n’est pas une sauvegarde Coastline.'}},
+ effacer:()=>confirmer((SYN?'Effacer tous vos progrès, sur tous vos appareils synchronisés ?':'Effacer tous vos progrès sur cet appareil ?')+' Cette action est définitive.','effacerOui','Tout effacer'),
+ effacerOui:()=>{const o=D.opt,mo=D.mo||0;D=vide();D.opt=o;D.mo=mo;D.raz=D.md=Date.now();sauver();bilan=null;msgSauv='Progrès effacés.';rendre()}
 };
 Object.assign(ACT,ACTSIM);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fn'&&!at.fait){const v=parseFloat($('#rep').value.trim().replace(',','.'));if(isNaN(v)){$('#retour').innerHTML='<p class="note">Entrez un nombre.</p>';return}const x=at.x;$('#rep').disabled=true;$('#fn button').disabled=true;finAtelier(Math.abs(v-x.num)<=Math.max(.051,x.num*x.tol),`Réponse : ${nb(x.num,2)} ${x.u}. `)}});
-document.addEventListener('change',e=>{if(e.target.id==='dex'){D.date=e.target.value;f27=null;sauver();rendre()}});
+document.addEventListener('change',e=>{if(e.target.id==='dex'){D.date=e.target.value;D.md=Date.now();f27=null;sauver();rendre()}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return ACT.marque(g.dataset.v)}
  if(simu)return;if(vue!=='session'||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234'.indexOf(e.key),j='abcd'.indexOf(e.key.toLowerCase()),k=e.key.length===1?Math.max(i,j):-1,o=$$('.op');if(k>=0&&o[k]&&!o[k].disabled)o[k].click();else if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();valider()}});
+/*SYNCHRO*/
 $('#nav').innerHTML=NAV.map(([h,t])=>`<a href="#${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[h]}"/></svg>${t}</a>`).join('');
 addEventListener('hashchange',rendre);rendre();

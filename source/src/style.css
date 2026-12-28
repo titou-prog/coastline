@@ -123,3 +123,5 @@ body:has(.tec) .note.ko{color:var(--ko);font-weight:600}
 @media (min-width:640px){.hst{padding:22px 24px 28px}}
 @media (min-width:900px){.voies{grid-template-columns:repeat(3,minmax(0,1fr))}.route{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}}
 @media (max-width:360px){#nav a{font-size:11.5px}}
+
+.num input#sync{max-width:320px}.codesyn{@apply font-titre font-bold text-[26px] tracking-wide my-3 select-all}

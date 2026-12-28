@@ -6,7 +6,7 @@ css='\n'.join([F('Barlow',400,'barlow/files/barlow-latin-400'),F('Barlow',600,'b
 L=lambda f:open(f'src/{f}.js').read()
 import os
 ap='data:image/jpeg;base64,'+base64.b64encode(open('apercu.jpg','rb').read()).decode() if os.path.exists('apercu.jpg') else 'data:,'
-js='\n'.join(L(f) for f in ['figures','cours','q1','q2','app']).replace('/*SIMU*/','\n'.join(L(f) for f in ['simu-core','simu-decors','simu-vue','simu-ui']).replace('/*MONDES*/',L('simu-mondes')).replace('/*MISSIONS2*/',L('simu-missions'))).replace('/*APERCU*/',ap).replace('/*APERCUS*/',','.join(f"{w}:'data:image/jpeg;base64,"+base64.b64encode(open(f'ap_{w}.jpg','rb').read()).decode()+"'" for w in ['ocean','marseille','newyork','jersey','sydney'] if os.path.exists(f'ap_{w}.jpg')))
+js='\n'.join(L(f) for f in ['figures','cours','q1','q2','app']).replace('/*SYNCHRO*/',L('synchro')).replace('/*SIMU*/','\n'.join(L(f) for f in ['simu-core','simu-decors','simu-vue','simu-ui']).replace('/*MONDES*/',L('simu-mondes')).replace('/*MISSIONS2*/',L('simu-missions'))).replace('/*APERCU*/',ap).replace('/*APERCUS*/',','.join(f"{w}:'data:image/jpeg;base64,"+base64.b64encode(open(f'ap_{w}.jpg','rb').read()).decode()+"'" for w in ['ocean','marseille','newyork','jersey','sydney'] if os.path.exists(f'ap_{w}.jpg')))
 three=open('three.min.js').read();assert '</script' not in three
 assert '</script' not in js
 h=open('src/index.html').read().replace('/*CSS*/',css).replace('/*JS*/',js).replace('/*THREE*/',three)

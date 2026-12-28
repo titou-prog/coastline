@@ -5,7 +5,7 @@ Appli web de révision du permis côtier (France), en un seul fichier `index.htm
 ## Organisation
 
 - `index.html`, à la racine : fichier **généré**, ne jamais le modifier à la main.
-- `source/src/` : les sources. `cours.js` (cours), `q1.js` et `q2.js` (questions), `figures.js` (schémas), `app.js` (appli), `simu-*.js` (simulateur 3D), `style.css`, `index.html` (gabarit).
+- `source/src/` : les sources. `cours.js` (cours), `q1.js` et `q2.js` (questions), `figures.js` (schémas), `app.js` (appli), `synchro.js` (synchronisation entre appareils), `simu-*.js` (simulateur 3D), `style.css`, `index.html` (gabarit).
 - `source/build.py` : assemble tout et écrit `source/index.html` et `index.html`, avec un numéro de version.
 - `sw.js`, `manifest.webmanifest`, icônes : installation et usage hors ligne.
 - GitHub Pages publie la branche `main` : pousser sur `main`, c'est mettre en ligne.
@@ -19,6 +19,7 @@ Depuis `source/` (Python avec Playwright et Chromium requis) :
     node tests/moteur.js             # moteur du simulateur, rapide
     python3 tests/appli.py           # cours, QCM, examens, ateliers
     python3 tests/bug.py             # formulaire de signalement
+    python3 tests/synchro.py         # synchronisation entre appareils
     python3 tests/accueil.py         # page d'accueil
     python3 tests/jeu_marseille.py   # simulateur, plusieurs minutes
     python3 tests/jeu_monde.py       # autres missions, plusieurs minutes
@@ -27,6 +28,14 @@ Depuis `source/` (Python avec Playwright et Chromium requis) :
     python3 tests/installation.py    # hors ligne et mise à jour
 
 Chaque test finit par « ÉCHECS [] » (ou `TOUT PASSE`). `three.min.js` ne se reconstruit que si `three-entree.js` change : `npx esbuild three-entree.js --bundle --minify --format=iife --global-name=THREE --target=safari15 --legal-comments=none --outfile=three.min.js`.
+
+## Synchronisation
+
+Écran Progrès, « Synchroniser mes appareils » (`synchro.js`). Un code secret de 20 caractères relie les appareils, sans compte. L'appli en tire un identifiant et une clé, chiffre la progression (AES-GCM), puis l'envoie dans `public.synchros` du même projet Supabase. La table n'est accessible que par les fonctions `synchro_lire`, `synchro_ecrire` et `synchro_effacer` : l'alerte « SECURITY DEFINER » de Supabase à leur sujet est voulue. Le code ne doit jamais partir en ligne ni dans un signalement.
+
+- La fusion se fait élément par élément, le plus récent l'emporte. Toute nouvelle donnée de `D` à synchroniser doit être ajoutée à `partage()` et `fusionner()`, avec une date.
+- `D.raz` date le dernier « Tout effacer » ou « Restaurer » ; `D.md` la date d'examen ; `D.mo` les réglages. La série en cours (`D.ses`) et le brouillon de signalement restent locaux.
+- La colonne `appli` prévoit Scoreline, Tunework, Musicline et Sightline. Classline en est volontairement exclue (données d'élèves).
 
 ## Signalements
 
